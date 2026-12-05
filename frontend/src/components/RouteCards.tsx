@@ -113,7 +113,7 @@ function RouteCard({ route, recommended, selected, onSelect, onHover }: CardProp
           </dt>
           <dd className="text-sm font-semibold text-slate-900">
             {route.average_risk.toFixed(2)}
-            <span className="text-[10px] font-normal text-slate-400"> /4</span>
+            <span className="text-[10px] font-normal text-slate-500"> /4</span>
           </dd>
         </div>
       </dl>

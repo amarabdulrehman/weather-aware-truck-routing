@@ -34,7 +34,7 @@ export function HeatmapControls({ store, startUtc, hours, loading, error, onRetr
   const disabled = loading || !!error;
 
   return (
-    <div className="pointer-events-auto rounded-xl border border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur">
+    <div className="pointer-events-auto md:rounded-xl md:border md:border-slate-200 md:bg-white/95 md:p-3 md:shadow-lg md:backdrop-blur">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <button
@@ -81,7 +81,7 @@ export function HeatmapControls({ store, startUtc, hours, loading, error, onRetr
                 type="button"
                 aria-pressed={state.mode === m.id}
                 onClick={() => store.set({ mode: m.id })}
-                className={`rounded-md px-2 py-1 text-xs font-medium ${state.mode === m.id ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}
+                className={`rounded-md px-2 py-1 text-xs font-medium ${state.mode === m.id ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
               >
                 {m.label}
               </button>

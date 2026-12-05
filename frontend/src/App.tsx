@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Suspense, lazy, useCallback, useEffect, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 
 import { api } from "./api/client";
 import { HeatmapControls } from "./components/HeatmapControls";
@@ -36,6 +36,7 @@ export default function App() {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [fit, setFit] = useState<FitRequest | null>(null);
   const waking = useServerWake();
+  const resultsRef = useRef<HTMLDivElement>(null);
 
   const planMut = useMutation({
     mutationFn: api.plan,
@@ -43,6 +44,12 @@ export default function App() {
       setSelectedId(p.recommended_route_id);
       setFit({ target: "all", nonce: Date.now() });
       heatmapStore.set({ hour: 0 });
+      // On phones the results sit below the form: bring them into view.
+      if (window.matchMedia("(max-width: 767px)").matches) {
+        requestAnimationFrame(() =>
+          resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+        );
+      }
     },
   });
   const plan = planMut.data;
@@ -87,7 +94,7 @@ export default function App() {
             </p>
           )}
           <PlanForm pending={planMut.isPending} onSubmit={submit} />
-          <div className="border-t border-slate-200 pt-4">
+          <div ref={resultsRef} className="scroll-mt-2 border-t border-slate-200 pt-4">
             {planMut.isPending && lastInput ? (
               <PlanProgress input={lastInput} />
             ) : planMut.isError ? (
@@ -109,26 +116,30 @@ export default function App() {
         </div>
       </aside>
 
-      <main className="relative order-1 h-[45dvh] shrink-0 md:order-2 md:h-auto md:flex-1">
-        <Suspense
-          fallback={<div className="h-full w-full animate-pulse bg-slate-200" aria-hidden />}
-        >
-          <TripMap
-            plan={plan}
-            corridor={corridor.data}
-            store={heatmapStore}
-            selectedId={selectedId}
-            hoveredId={hoveredId}
-            fit={fit}
-            onSelectRoute={setSelectedId}
-            onHoverRoute={setHoveredId}
-          />
-        </Suspense>
-        <div className="pointer-events-none absolute right-2 top-2 hidden sm:block">
-          <Legend />
+      <main className="order-1 flex shrink-0 flex-col md:relative md:order-2 md:flex-1">
+        <div className="relative h-[42dvh] md:h-auto md:flex-1">
+          <Suspense
+            fallback={<div className="h-full w-full animate-pulse bg-slate-200" aria-hidden />}
+          >
+            <TripMap
+              plan={plan}
+              corridor={corridor.data}
+              store={heatmapStore}
+              selectedId={selectedId}
+              hoveredId={hoveredId}
+              fit={fit}
+              onSelectRoute={setSelectedId}
+              onHoverRoute={setHoveredId}
+            />
+          </Suspense>
+          <div className="pointer-events-none absolute right-2 top-2 hidden sm:block">
+            <Legend />
+          </div>
         </div>
         {plan && (
-          <div className="pointer-events-none absolute inset-x-2 bottom-2 md:inset-x-auto md:bottom-4 md:left-4 md:w-[460px]">
+          // Mobile: a strip under the map so it never hides the route.
+          // Desktop: a floating card over the map.
+          <div className="border-b border-slate-200 bg-white p-2 md:pointer-events-none md:absolute md:bottom-8 md:left-4 md:w-[460px] md:border-0 md:bg-transparent md:p-0">
             <HeatmapControls
               store={heatmapStore}
               startUtc={corridor.data?.start_utc ?? plan.routes[0]?.depart_utc ?? ""}

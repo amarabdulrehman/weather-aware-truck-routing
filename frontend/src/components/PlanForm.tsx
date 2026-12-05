@@ -145,7 +145,7 @@ export function PlanForm({ pending, onSubmit }: Props) {
                   type="button"
                   aria-pressed={unit === u}
                   onClick={() => switchUnit(u)}
-                  className={`rounded-md px-2 text-xs font-semibold ${unit === u ? "bg-slate-900 text-white" : "text-slate-500 hover:text-slate-900"}`}
+                  className={`rounded-md px-2 text-xs font-semibold ${unit === u ? "bg-slate-900 text-white" : "text-slate-600 hover:text-slate-900"}`}
                 >
                   {u}
                 </button>
@@ -166,7 +166,7 @@ export function PlanForm({ pending, onSubmit }: Props) {
               type="button"
               aria-pressed={interval === n}
               onClick={() => setInterval(n)}
-              className={`rounded-md py-1.5 text-sm font-medium transition-colors ${interval === n ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}
+              className={`rounded-md py-1.5 text-sm font-medium transition-colors ${interval === n ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:text-slate-900"}`}
             >
               {n} mi
             </button>

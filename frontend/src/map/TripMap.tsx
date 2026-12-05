@@ -24,7 +24,7 @@ import {
 } from "../lib/risk";
 import type { Checkpoint, CorridorResponse, PlanResponse, RiskKey } from "../types/api";
 
-const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
+const MAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
 const INITIAL_VIEW = { longitude: -98.5, latitude: 39.5, zoom: 3.4 };
 const EMPTY: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 const LEVEL_NUM_COLOR = [
@@ -461,7 +461,7 @@ function CheckpointTip({ routeLabel, cp }: { routeLabel: string; cp: Checkpoint 
             <td className="text-slate-500">Wind</td>
             <td className="text-right">
               {cp.wind_mph.toFixed(0)} mph{" "}
-              <span className="text-slate-400">(gust {cp.gust_mph.toFixed(0)})</span>
+              <span className="text-slate-500">(gust {cp.gust_mph.toFixed(0)})</span>
             </td>
           </tr>
           <tr>

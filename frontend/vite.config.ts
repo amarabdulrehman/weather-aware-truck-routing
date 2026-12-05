@@ -10,13 +10,9 @@ export default defineConfig({
   },
   build: {
     target: "es2020",
-    rollupOptions: {
-      output: {
-        // MapLibre is ~800 KB: keep it in its own lazily loaded chunk so the
-        // form and panel render before the map bundle arrives.
-        manualChunks: { maplibre: ["maplibre-gl", "react-map-gl/maplibre"] },
-      },
-    },
+    // MapLibre (~1.2 MB, 337 KB gzip) is split out by the lazy import of TripMap,
+    // so it loads after the panel renders.
+    chunkSizeWarningLimit: 1300,
   },
   test: { environment: "node", include: ["src/**/*.test.ts"] },
 });
