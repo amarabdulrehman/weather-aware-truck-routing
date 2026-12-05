@@ -1,0 +1,20 @@
+# Render Blueprint: one Docker web service (Django API + React build via WhiteNoise).
+services:
+  - type: web
+    name: weather-truck-routing
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "false"
+      - key: ROUTING_PROVIDER
+        value: tomtom
+      - key: TOMTOM_API_KEY
+        sync: false # set in the Render dashboard, never committed
+      - key: HERE_API_KEY
+        sync: false # optional fallback
