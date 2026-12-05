@@ -64,7 +64,8 @@ Fixtures: `backend/tests/fixtures/openmeteo_multi.json` (a list of 2 locations, 
 - `GET https://api.tomtom.com/search/2/search/{url-encoded query}.json?key=...&typeahead=true&limit=5&countrySet=US,CA&idxSet=Geo,PAD,Addr,Str`
 - Response: `results[].address.freeformAddress`, `results[].position {lat, lon}`, `results[].type`
 - The page notes that TomTom now recommends the Places Search API for new integrations. Fuzzy Search is still documented and supported.
-- ⚠️ **Free tier is only 2,500 Search requests per month** (Places "Suggest" is 10K/month). With keystroke autocomplete, a few reviewers could use that up. Mitigations: 250 ms debounce, a 3-character minimum, server-side caching of queries, and **automatic fallback to Photon** when TomTom fails or returns 429. *(Decision pending with Amar: see the open questions.)*
+- ⚠️ **Free tier is only 2,500 Search requests per month** (Places "Suggest" is 10K/month). With keystroke autocomplete, a few reviewers could use that up. Mitigations: 250 ms debounce, a 3-character minimum, server-side caching of queries, and **automatic fallback to Photon** when TomTom fails or returns 429.
+- **Decision (2026-12-06, confirmed by Amar):** TomTom Fuzzy Search is primary and Photon is the automatic fallback. Queries are cached server-side by normalised text for 24 h, the frontend only searches from 3 characters with a 250 ms debounce, and every suggestion records which provider returned it.
 
 ---
 
