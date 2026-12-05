@@ -26,13 +26,12 @@ def _loc(p: LatLon) -> str:
 def build_params(
     key: str, depart_at: datetime, weight_lb: float, alternatives: int
 ) -> list[tuple[str, str]]:
-    return [
+    params = [
         ("key", key),
         ("travelMode", "truck"),
         ("vehicleWeight", str(lb_to_kg(weight_lb))),
         ("vehicleCommercial", "true"),
         ("maxAlternatives", str(alternatives)),
-        ("alternativeType", "anyRoute"),
         # Explicit offset: without one TomTom assumes the origin's local time.
         ("departAt", depart_at.isoformat(timespec="seconds")),
         ("routeRepresentation", "polyline"),
@@ -40,6 +39,11 @@ def build_params(
         ("extendedRouteRepresentation", "travelTime"),
         ("traffic", "true"),
     ]
+    if alternatives > 0:
+        # A real call showed TomTom returns 400 BAD_INPUT ("maxAlternative must be greater
+        # than 0 when alternativeType is set") for via-point requests otherwise.
+        params.append(("alternativeType", "anyRoute"))
+    return params
 
 
 def parse_routes(data: dict[str, Any], depart_at: datetime, via: LatLon | None) -> list[Route]:

@@ -190,26 +190,49 @@ class TestTomTom:
         assert p["vehicleCommercial"] == "true" and p["maxAlternatives"] == "2"
         assert p["departAt"] == "2026-12-07T15:00:00+00:00"
         assert p["extendedRouteRepresentation"] == "travelTime"
+        assert p["alternativeType"] == "anyRoute"
 
-    def test_parse_fixture(self):
-        routes = routing_tomtom.parse_routes(load("tomtom_route_synthetic.json"), DEPART, None)
+    def test_params_without_alternatives_omit_alternative_type(self):
+        # Real TomTom response: 400 "maxAlternative must be greater than 0 when
+        # alternativeType is set". Via-point requests ask for 0 alternatives.
+        p = dict(routing_tomtom.build_params("K", DEPART, 80_000, 0))
+        assert p["maxAlternatives"] == "0" and "alternativeType" not in p
+
+    def test_parse_real_fixture(self):
+        # Real truck response (Denver -> Colorado Springs, 36,000 lb, maxAlternatives=1).
+        routes = routing_tomtom.parse_routes(
+            load("tomtom_route_denver_cosprings.json"), DEPART, None
+        )
         assert len(routes) == 2
         r = routes[0]
-        assert r.distance_m == 52000 and r.duration_s == 2400 and len(r.geometry) == 4
-        assert [p.point_index for p in r.progress] == [0, 2, 3]
+        assert r.distance_m == 113884 and r.duration_s == 4433 and len(r.geometry) == 1453
+        assert r.progress[0].point_index == 0 and r.progress[0].travel_time_s == 0
+        # progress is sparse but always ends on the last point at the summary time.
+        assert r.progress[-1].point_index == len(r.geometry) - 1
+        assert r.progress[-1].travel_time_s == r.duration_s
+
+    def test_parse_real_via_fixture_indexes_span_legs(self):
+        # Real response with one via point: 2 legs (1371 + 899 points). progress[].pointIndex
+        # counts across the concatenated legs, which is how parse_routes joins them.
+        via = LatLon(39.2, -104.6)
+        (r,) = routing_tomtom.parse_routes(load("tomtom_route_via.json"), DEPART, via)
+        assert len(r.geometry) == 2270 and r.via == via
+        assert r.progress[-1].point_index == 2269 and r.progress[-1].travel_time_s == 8982
+        idx = [p.point_index for p in r.progress]
+        assert idx == sorted(idx)
 
     @respx.mock
     async def test_get_routes_url_and_via(self):
         route = respx.get(url__startswith=routing_tomtom.BASE_URL).mock(
-            return_value=httpx.Response(200, json=load("tomtom_route_synthetic.json"))
+            return_value=httpx.Response(200, json=load("tomtom_route_via.json"))
         )
         async with httpx.AsyncClient() as c:
             tt = routing_tomtom.TomTomRouting(c, "K")
             out = await tt.get_routes(ORIGIN, DEST, DEPART, 40_000, via=LatLon(39.9, -105.2))
-        assert len(out) == 2 and out[0].via == LatLon(39.9, -105.2)
+        assert len(out) == 1 and out[0].via == LatLon(39.9, -105.2)
         url = str(route.calls[0].request.url)
         assert "39.739200,-104.990300:39.900000,-105.200000:40.000000,-105.500000/json" in url
-        assert "maxAlternatives=0" in url
+        assert "maxAlternatives=0" in url and "alternativeType" not in url
 
     @respx.mock
     async def test_errors(self):
@@ -298,9 +321,11 @@ class TestOsrm:
 
 class TestGeocode:
     def test_parse_tomtom(self):
-        places = geocode.parse_tomtom(load("tomtom_search_synthetic.json"))
-        assert places[0].label == "Denver, CO, US" and places[0].lat == 39.74
-        assert places[1].label == "Denver Airport, US"
+        # Real typeahead response for "salt lake".
+        places = geocode.parse_tomtom(load("tomtom_search_salt_lake.json"))
+        assert places[0].label == "Salt Lake City, UT, US"
+        assert places[0].lat == pytest.approx(40.7585, abs=1e-3)
+        assert places[-1].label.endswith(", CA")
 
     def test_parse_photon(self):
         places = geocode.parse_photon(load("photon_salt_lake.json"))
@@ -310,12 +335,12 @@ class TestGeocode:
     @respx.mock
     async def test_tomtom_primary_then_cached(self):
         tt = respx.get(url__startswith="https://api.tomtom.com/search/2/search/").mock(
-            return_value=httpx.Response(200, json=load("tomtom_search_synthetic.json"))
+            return_value=httpx.Response(200, json=load("tomtom_search_salt_lake.json"))
         )
         async with httpx.AsyncClient() as c:
             g = geocode.Geocoder(c, "K")
-            first = await g.search("Denver ")
-            second = await g.search("denver")
+            first = await g.search("Salt Lake ")
+            second = await g.search("salt lake")
         assert first == second and first[0]["provider"] == "tomtom"
         assert tt.call_count == 1
 

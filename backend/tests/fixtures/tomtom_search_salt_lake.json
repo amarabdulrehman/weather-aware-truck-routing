@@ -1,0 +1,281 @@
+{
+ "results": [
+  {
+   "type": "Geography",
+   "id": "I6HU2EgN03a_eTwBXgf4mw",
+   "score": 5.6901459694,
+   "entityType": "Municipality",
+   "address": {
+    "municipality": "Salt Lake City",
+    "countrySecondarySubdivision": "Salt Lake",
+    "countrySubdivision": "UT",
+    "countrySubdivisionName": "Utah",
+    "countrySubdivisionCode": "UT",
+    "countryCode": "US",
+    "country": "United States",
+    "countryCodeISO3": "USA",
+    "freeformAddress": "Salt Lake City, UT"
+   },
+   "position": {
+    "lat": 40.758478,
+    "lon": -111.888142
+   },
+   "viewport": {
+    "topLeftPoint": {
+     "lat": 40.87109,
+     "lon": -112.10146
+    },
+    "btmRightPoint": {
+     "lat": 40.57059,
+     "lon": -111.59218
+    }
+   },
+   "boundingBox": {
+    "topLeftPoint": {
+     "lat": 40.871087,
+     "lon": -112.101464
+    },
+    "btmRightPoint": {
+     "lat": 40.570585,
+     "lon": -111.59218
+    }
+   },
+   "dataSources": {
+    "geometry": {
+     "id": "00005555-5400-3c00-0000-000059695bdf"
+    }
+   }
+  },
+  {
+   "type": "Geography",
+   "id": "zktjx5wAUv-H--JcL3gg9w",
+   "score": 5.5526504517,
+   "entityType": "Municipality",
+   "address": {
+    "municipality": "South Salt Lake",
+    "countrySecondarySubdivision": "Salt Lake",
+    "countrySubdivision": "UT",
+    "countrySubdivisionName": "Utah",
+    "countrySubdivisionCode": "UT",
+    "countryCode": "US",
+    "country": "United States",
+    "countryCodeISO3": "USA",
+    "freeformAddress": "South Salt Lake, UT"
+   },
+   "position": {
+    "lat": 40.717844,
+    "lon": -111.882619
+   },
+   "viewport": {
+    "topLeftPoint": {
+     "lat": 40.72592,
+     "lon": -111.9285
+    },
+    "btmRightPoint": {
+     "lat": 40.68632,
+     "lon": -111.87117
+    }
+   },
+   "boundingBox": {
+    "topLeftPoint": {
+     "lat": 40.725919,
+     "lon": -111.928501
+    },
+    "btmRightPoint": {
+     "lat": 40.686322,
+     "lon": -111.871175
+    }
+   },
+   "dataSources": {
+    "geometry": {
+     "id": "00005555-5400-3c00-0000-000059695d88"
+    }
+   }
+  },
+  {
+   "type": "Geography",
+   "id": "3NywPfQHwJOevnQMZNbSKg",
+   "score": 5.5151576996,
+   "entityType": "Municipality",
+   "address": {
+    "municipality": "North Salt Lake",
+    "countrySubdivision": "UT",
+    "countrySubdivisionName": "Utah",
+    "countrySubdivisionCode": "UT",
+    "countryCode": "US",
+    "country": "United States",
+    "countryCodeISO3": "USA",
+    "freeformAddress": "North Salt Lake, UT"
+   },
+   "position": {
+    "lat": 40.841841,
+    "lon": -111.9102
+   },
+   "viewport": {
+    "topLeftPoint": {
+     "lat": 40.86617,
+     "lon": -111.9669
+    },
+    "btmRightPoint": {
+     "lat": 40.81989,
+     "lon": -111.87236
+    }
+   },
+   "boundingBox": {
+    "topLeftPoint": {
+     "lat": 40.866173,
+     "lon": -111.966896
+    },
+    "btmRightPoint": {
+     "lat": 40.819888,
+     "lon": -111.872361
+    }
+   },
+   "dataSources": {
+    "geometry": {
+     "id": "b9f1c4ce-956b-450a-960a-99bc7ab31d2d"
+    }
+   }
+  },
+  {
+   "type": "POI",
+   "id": "lQGpR3WS1PJEnCVbZM1M3A",
+   "score": 5.3621988297,
+   "info": "search:ta:840498000105475-US",
+   "poi": {
+    "name": "Salt Lake Lds Temple",
+    "phone": "+1 801-240-2640",
+    "categorySet": [
+     {
+      "id": 7339002
+     }
+    ],
+    "url": "www.ldschurchtemples.com/saltlake/",
+    "categories": [
+     "church",
+     "place of worship"
+    ],
+    "classifications": [
+     {
+      "code": "PLACE_OF_WORSHIP",
+      "names": [
+       {
+        "nameLocale": "en-US",
+        "name": "place of worship"
+       },
+       {
+        "nameLocale": "en-US",
+        "name": "church"
+       }
+      ]
+     }
+    ]
+   },
+   "address": {
+    "streetNumber": "50",
+    "streetName": "West North Temple",
+    "municipality": "Salt Lake City",
+    "neighbourhood": "Capitol Hill",
+    "countrySecondarySubdivision": "Salt Lake",
+    "countrySubdivision": "UT",
+    "countrySubdivisionName": "Utah",
+    "countrySubdivisionCode": "UT",
+    "postalCode": "84150",
+    "extendedPostalCode": "84150-9717",
+    "countryCode": "US",
+    "country": "United States",
+    "countryCodeISO3": "USA",
+    "freeformAddress": "50 West North Temple, Salt Lake City, UT 84150",
+    "localName": "Salt Lake City"
+   },
+   "position": {
+    "lat": 40.770369,
+    "lon": -111.89157
+   },
+   "viewport": {
+    "topLeftPoint": {
+     "lat": 40.77146,
+     "lon": -111.89301
+    },
+    "btmRightPoint": {
+     "lat": 40.76928,
+     "lon": -111.89013
+    }
+   },
+   "entryPoints": [
+    {
+     "type": "main",
+     "position": {
+      "lat": 40.77146,
+      "lon": -111.89161
+     }
+    }
+   ]
+  },
+  {
+   "type": "POI",
+   "id": "NUX5vprfunK-b9kHEBBjFA",
+   "score": 4.6736936569,
+   "info": "search:ta:124486000248894-CA",
+   "poi": {
+    "name": "Salt Lake",
+    "categorySet": [
+     {
+      "id": 7376
+     }
+    ],
+    "categories": [
+     "important tourist attraction"
+    ],
+    "classifications": [
+     {
+      "code": "IMPORTANT_TOURIST_ATTRACTION",
+      "names": [
+       {
+        "nameLocale": "en-US",
+        "name": "important tourist attraction"
+       }
+      ]
+     }
+    ]
+   },
+   "address": {
+    "streetName": "Gravel Pit Road",
+    "municipality": "Chauvin",
+    "countrySubdivision": "AB",
+    "countrySubdivisionName": "Alberta",
+    "countrySubdivisionCode": "AB",
+    "postalCode": "T0B",
+    "extendedPostalCode": "T0B 0V0",
+    "countryCode": "CA",
+    "country": "Canada",
+    "countryCodeISO3": "CAN",
+    "freeformAddress": "Gravel Pit Road, Chauvin AB T0B 0V0",
+    "localName": "Chauvin"
+   },
+   "position": {
+    "lat": 52.65653,
+    "lon": -110.02055
+   },
+   "viewport": {
+    "topLeftPoint": {
+     "lat": 52.65743,
+     "lon": -110.02203
+    },
+    "btmRightPoint": {
+     "lat": 52.65563,
+     "lon": -110.01907
+    }
+   },
+   "entryPoints": [
+    {
+     "type": "main",
+     "position": {
+      "lat": 52.65652,
+      "lon": -110.02082
+     }
+    }
+   ]
+  }
+ ]
+}
