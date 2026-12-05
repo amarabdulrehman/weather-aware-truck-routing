@@ -8,6 +8,8 @@ interface Props {
   store: HeatmapStore;
   startUtc: string;
   hours: number;
+  /** Last forecast hour the weather API covers; later hours have no data. */
+  horizonUtc: string;
   loading: boolean;
   error: string | null;
   onRetry: () => void;
@@ -15,7 +17,15 @@ interface Props {
 
 const PLAY_FPS = 4;
 
-export function HeatmapControls({ store, startUtc, hours, loading, error, onRetry }: Props) {
+export function HeatmapControls({
+  store,
+  startUtc,
+  hours,
+  horizonUtc,
+  loading,
+  error,
+  onRetry,
+}: Props) {
   const state = useSyncExternalStore(store.subscribe, store.get);
   const [playing, setPlaying] = useState(false);
   const timer = useRef<number>(undefined);
@@ -32,6 +42,7 @@ export function HeatmapControls({ store, startUtc, hours, loading, error, onRetr
 
   const t = hourTime(startUtc, state.hour);
   const disabled = loading || !!error;
+  const beyondHorizon = t.getTime() > new Date(horizonUtc).getTime();
 
   return (
     <div className="pointer-events-auto md:rounded-xl md:border md:border-slate-200 md:bg-white/95 md:p-3 md:shadow-lg md:backdrop-blur">
@@ -64,8 +75,14 @@ export function HeatmapControls({ store, startUtc, hours, loading, error, onRetr
             <div className="text-sm font-semibold tabular-nums text-slate-900">
               +{state.hour}h · {formatLocalTime(t)}
             </div>
-            <div className="text-[11px] text-slate-500">
-              {loading ? "Loading 49-hour forecast…" : "Corridor forecast at this clock time"}
+            <div
+              className={`text-[11px] ${beyondHorizon ? "font-medium text-amber-800" : "text-slate-500"}`}
+            >
+              {loading
+                ? "Loading 49-hour forecast…"
+                : beyondHorizon
+                  ? "Beyond the forecast horizon: no data"
+                  : "Corridor forecast at this clock time"}
             </div>
           </div>
         </div>

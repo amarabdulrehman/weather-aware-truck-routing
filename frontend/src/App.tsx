@@ -144,6 +144,7 @@ export default function App() {
               store={heatmapStore}
               startUtc={corridor.data?.start_utc ?? plan.routes[0]?.depart_utc ?? ""}
               hours={corridor.data?.hours ?? 49}
+              horizonUtc={plan.forecast_horizon_utc}
               loading={corridor.isPending}
               error={corridor.isError ? corridor.error.message : null}
               onRetry={() => corridor.refetch()}
