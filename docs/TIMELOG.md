@@ -1,12 +1,14 @@
 # Time log (budget: 16 h hard cap, 15 h planned)
 
-| Phase | Work | Target | Actual | Notes |
-|---|---|---|---|---|
-| 0 | API verification, fixtures, DECISIONS.md | 1.0 h | 0.5 h (so far) | Open-Meteo verified end to end; TomTom real calls pending on the API key; HERE docs blocked (403) |
-| 1 | Backend skeleton + routing_core + tests | 3.0 h | | |
-| 2 | Providers + /api/plan | 2.5 h | | |
-| 3 | Frontend form, map, routes, cards | 3.0 h | | |
-| 4 | Heatmap + slider + play | 2.5 h | | |
-| 5 | Polish, errors, mobile, examples | 1.5 h | | |
-| 6 | Deploy, smoke test, README, Loom script | 1.5 h | | |
-| **Total** | | **15 h** | | |
+"Landed" is the commit time (local), a fact from `git log`. **Actual hours: to be confirmed by Amar before submitting.**
+
+| Phase | Work | Target | Landed | Actual | Notes |
+|---|---|---|---|---|---|
+| 0 | API verification, fixtures, DECISIONS.md | 1.0 h | Dec 6 01:36 / 01:39 | | Open-Meteo verified end to end (snowfall unit, list vs object shape). TomTom real calls pending the API key. HERE docs 403 to automated fetches, read in a browser / OpenAPI spec. |
+| 1 | routing_core: risk, sampling, scoring, ranking + tests | 3.0 h | 01:51 | | Boundary and load-rule edge cases written as tests first. |
+| 2 | Providers + /api/plan + /api/corridor-forecast | 2.5 h | 01:59 | | OSRM dev mock added so everything runs without keys. |
+| 3 | Frontend form, map, routes, cards | 3.0 h | 02:11 | | |
+| 4 | Heatmap + slider + play | 2.5 h | 02:11 | | Rebuilt the corridor sampler as a calibrated lattice after the first version showed density, not risk. 59 fps measured. |
+| 5 | Polish, errors, mobile, examples, perf | 1.5 h | 02:18 | | Lighthouse 60 → 100 (basemap switch), contrast fixes. |
+| 6 | CI, Docker, Render, README, Loom script | 1.5 h | — | | Deploy and live smoke test pending (needs Amar's GitHub/Render accounts). |
+| **Total** | | **15 h** | | | |
