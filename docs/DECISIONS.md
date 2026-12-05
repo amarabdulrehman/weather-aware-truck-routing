@@ -33,7 +33,7 @@ Fixtures: `backend/tests/fixtures/openmeteo_multi.json` (a list of 2 locations, 
 
 ---
 
-## 2. TomTom Routing API, Calculate Route 📄 (real call pending: needs `TOMTOM_API_KEY`)
+## 2. TomTom Routing API, Calculate Route ✅
 
 - Docs: https://docs.tomtom.com/routing-api/documentation/tomtom-maps/calculate-route (redirected from developer.tomtom.com; checked 2026-12-06)
 - `GET https://api.tomtom.com/routing/1/calculateRoute/{lat,lon:lat,lon[:via...]}/json?key=...`
@@ -52,24 +52,31 @@ Fixtures: `backend/tests/fixtures/openmeteo_multi.json` (a list of 2 locations, 
 | Via points | Extra `lat,lon` items in the path. Each adds a leg, max 150. A `circle(lat,lon,radius)` waypoint adds no leg. |
 | Response summary | `lengthInMeters`, `travelTimeInSeconds`, `trafficDelayInSeconds`, `departureTime`, `arrivalTime` |
 
-- **Free tier** (https://docs.tomtom.com/pricing): **20,000 Routing requests per month**, no card. The pricing page doesn't say whether truck parameters are restricted on the free tier, and the routing doc lists no tier restriction. **This gets confirmed by a real call with `travelMode=truck&vehicleWeight=…`** (pending).
+- **Free tier** (https://docs.tomtom.com/pricing): **20,000 Routing requests per month**, no card.
+- **Real calls (2026-12-06, Freemium "Evaluation" key from my.tomtom.com):**
+  - Truck parameters work on the free tier: Denver → Salt Lake City with `travelMode=truck&vehicleWeight=16329&maxAlternatives=2` returned **3 routes** (860 / 846 / 788 km), each with `progress[]` (85–168 entries, first `{pointIndex: 0, travelTimeInSeconds: 0}`, last on the final point at exactly `summary.travelTimeInSeconds`).
+  - With a via point the response has one leg per stop (1371 + 899 points), and **`progress[].pointIndex` counts across the concatenated legs** (last index 2269 = 2270 points − 1). Our parser joins legs the same way.
+  - **Bug found by the real call:** a via request with `maxAlternatives=0` **and** `alternativeType=anyRoute` returns `400 BAD_INPUT: "maxAlternative must be greater than 0 when alternativeType is set"`. `alternativeType` is now only sent when alternatives > 0, with a regression test.
+  - The new MyTomTom dashboard's sample uses the **Orbis** endpoint (`/maps/orbis/routing/calculateRoute/...&apiVersion=2`). The documented `/routing/1/calculateRoute` endpoint used here works with the same key, so we stay on the one we verified.
+  - Fixtures (real, `sections` dropped): `tomtom_route_denver_cosprings.json` (2 routes), `tomtom_route_via.json` (1 route, 2 legs).
 
 **ETA method (decision):** use TomTom's `progress[]` (`travelTimeInSeconds` at known `pointIndex` values). The ETA of a checkpoint is interpolated linearly by distance between the two progress entries on either side of it. This captures speed differences along the route (mountain grades vs interstate) better than whole-route proportional interpolation. If `progress` is missing (for example from the HERE provider), we fall back to `eta = depart + total_time × cum_miles / total_miles`. The method used is recorded on every route in the API response.
 
 ---
 
-## 3. TomTom Search API, Fuzzy Search 📄 (real call pending)
+## 3. TomTom Search API, Fuzzy Search ✅
 
 - Docs: https://docs.tomtom.com/search-api/documentation/search-service/fuzzy-search (service v2, page last edited 2026-01-30)
 - `GET https://api.tomtom.com/search/2/search/{url-encoded query}.json?key=...&typeahead=true&limit=5&countrySet=US,CA,MX&idxSet=Geo,PAD,Addr,Str,POI`
 - Response: `results[].address.freeformAddress`, `results[].position {lat, lon}`, `results[].type`
+- **Real call (2026-12-06):** `salt lake` with the parameters above returned Salt Lake City, South/North Salt Lake (type `Geography`) and POIs, including one in Canada, which is why the label gets a country code. Fixture: `tomtom_search_salt_lake.json`.
 - The page notes that TomTom now recommends the Places Search API for new integrations. Fuzzy Search is still documented and supported.
 - ⚠️ **Free tier is only 2,500 Search requests per month** (Places "Suggest" is 10K/month). With keystroke autocomplete, a few reviewers could use that up. Mitigations: 250 ms debounce, a 3-character minimum, server-side caching of queries, and **automatic fallback to Photon** when TomTom fails or returns 429.
 - **Decision (2026-12-06, confirmed by Amar):** TomTom Fuzzy Search is primary and Photon is the automatic fallback. Queries are cached server-side by normalised text for 24 h, the frontend only searches from 3 characters with a 250 ms debounce, and every suggestion records which provider returned it.
 
 ---
 
-## 4. Photon (komoot) geocoder fallback 📄
+## 4. Photon (komoot) geocoder fallback ✅ (real call: `photon_salt_lake.json`)
 
 - Docs: https://photon.komoot.io, https://github.com/komoot/photon/blob/master/docs/api-v1.md
 - `GET https://photon.komoot.io/api/?q=...&limit=5&lang=en&layer=city&layer=street&...`, plus `bbox=minLon,minLat,maxLon,maxLat` to restrict results to North America

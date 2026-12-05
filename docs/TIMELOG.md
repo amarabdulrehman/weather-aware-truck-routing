@@ -4,7 +4,7 @@
 
 | Phase | Work | Target | Landed | Actual | Notes |
 |---|---|---|---|---|---|
-| 0 | API verification, fixtures, DECISIONS.md | 1.0 h | Dec 6 01:36 / 01:39 | | Open-Meteo verified end to end (snowfall unit, list vs object shape). TomTom real calls pending the API key. HERE docs 403 to automated fetches, read in a browser / OpenAPI spec. |
+| 0 | API verification, fixtures, DECISIONS.md | 1.0 h | Dec 6 01:36 / 01:39 | | Open-Meteo verified end to end (snowfall unit, list vs object shape). TomTom real calls made later the same night once the key existed (found a via-request bug). HERE docs 403 to automated fetches, read in a browser / OpenAPI spec. |
 | 1 | routing_core: risk, sampling, scoring, ranking + tests | 3.0 h | 01:51 | | Boundary and load-rule edge cases written as tests first. |
 | 2 | Providers + /api/plan + /api/corridor-forecast | 2.5 h | 01:59 | | OSRM dev mock added so everything runs without keys. |
 | 3 | Frontend form, map, routes, cards | 3.0 h | 02:11 | | |

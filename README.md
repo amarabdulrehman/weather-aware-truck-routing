@@ -124,7 +124,7 @@ Measured locally on an Apple-silicon Mac, Chrome, production build served by Dja
   - the slider writes to a tiny external store; the map subscribes **outside React** and calls `source.setData()` at most once per animation frame, so React re-renders only the hour label.
 - **Lighthouse (desktop, production build):** Performance **100**, Accessibility **100**, Best Practices **100**, SEO **100** (FCP 0.4 s, LCP 0.4 s, TBT 0 ms, CLS 0). Switching the basemap from `liberty` to `positron` took TBT from 980 ms to 0 ms.
 - **Bundle:** initial JS **67 KB gzipped**. MapLibre (284 KB gzipped) is a lazy chunk loaded after the panel renders, and is not preloaded.
-- **API (dev mock routing):** Denver → Salt Lake City plan ≈ 2.5 s cold (routing 1.6 s, weather 0.7 s), near-instant when cached. Corridor: 341 points × 49 h, 51 KB gzipped, ≈ 1.4 s. Every response includes `timings_ms`.
+- **API (TomTom truck routing, local):** Denver → Salt Lake City plan ≈ 4.5 s cold (TomTom routing 3.6 s for 3 truck routes, weather 0.8 s); Buffalo → Cleveland ≈ 3.3 s. Corridor forecast ≈ 0.8 s. Repeat requests hit the cache. Every response includes `timings_ms`.
 - **Upstream load:** weather is fetched in 50-point chunks (6 in parallel), cached per 0.05° cell and UTC hour for 30 min. Geocoding is debounced (250 ms, ≥ 3 chars) and cached for 24 h.
 
 ## Run locally
