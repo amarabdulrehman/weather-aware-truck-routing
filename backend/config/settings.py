@@ -36,7 +36,6 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 INSTALLED_APPS = [
-    "django.contrib.staticfiles",
     "corsheaders",
     "rest_framework",
     "api",
@@ -69,7 +68,7 @@ TEMPLATES = [
 # Built React app (frontend/dist) is served by WhiteNoise from the same origin.
 FRONTEND_DIST = Path(os.environ.get("FRONTEND_DIST", REPO_ROOT / "frontend" / "dist"))
 STATIC_URL = "/static/"
-STATIC_ROOT = BASE_DIR / "staticfiles"
+STATIC_ROOT = None  # no Django static assets; the SPA build is served via WHITENOISE_ROOT
 WHITENOISE_ROOT = FRONTEND_DIST if FRONTEND_DIST.exists() else None
 WHITENOISE_INDEX_FILE = True
 WHITENOISE_MAX_AGE = 3600

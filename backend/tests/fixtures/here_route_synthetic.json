@@ -1,0 +1,21 @@
+{
+ "_comment": "SYNTHETIC: built from the HERE v8 OpenAPI schema",
+ "routes": [
+  {
+   "id": "r1",
+   "sections": [
+    {
+     "id": "s1",
+     "type": "vehicle",
+     "polyline": "BFgyxyHr95gUg8LztVgxT_hnBgxT_hnB",
+     "summary": {
+      "duration": 2400,
+      "length": 52000
+     },
+     "departure": {},
+     "arrival": {}
+    }
+   ]
+  }
+ ]
+}
