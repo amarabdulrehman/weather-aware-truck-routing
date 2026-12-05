@@ -314,18 +314,25 @@ async def corridor_forecast(
         raise PlanError("This plan has expired. Please plan the trip again.", status=404)
     timer = Timer()
     grid = corridor_grid(plan["lines"])
+    points = grid.points
     start = nearest_hour(plan["depart_at"])
     until = min(start + timedelta(hours=FRAME_HOURS - 1), horizon_end(now))
-    series = await weather.series_for(grid, until, now=now)
+    series = await weather.series_for(points, until, now=now)
     timer.lap("weather")
-    frames = build_frames(
-        grid, start, plan["load_lb"], lambda p, t: lookup_sample(series, p, t), FRAME_HOURS
-    )
+
+    def lookup(p: LatLon, t: datetime) -> WeatherSample | None:
+        # Lattice points are fetched as-is (not snapped) to keep spacing uniform.
+        s = series.get(p)
+        return s.at(t) if s else None
+
+    frames = build_frames(points, start, plan["load_lb"], lookup, FRAME_HOURS)
     timer.lap("frames")
-    log.info("corridor %s: %d points, timings(ms)=%s", plan_id[:8], len(grid), timer.stages)
+    log.info("corridor %s: %d points, timings(ms)=%s", plan_id[:8], len(points), timer.stages)
     return {
         "start_utc": _iso(frames.start_utc),
         "hours": frames.hours,
+        "cell_miles": grid.cell_miles,
+        "mid_lat": grid.mid_lat,
         "points": [v for p in frames.points for v in (round(p.lon, 4), round(p.lat, 4))],
         "risk": frames.risk,
         "wind_level": frames.wind_level,

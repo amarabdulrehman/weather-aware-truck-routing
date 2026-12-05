@@ -2,68 +2,97 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from .geometry import bearing_deg, destination, haversine_miles, point_at_mile
+from .geometry import haversine_miles, resample
 from .models import LatLon, WeatherSample
 from .risk import classify
 from .sampling import RouteLine
 
 GRID_DEG = 0.05  # ~5 km: close to the forecast model grid; also the weather cache key
-DEFAULT_SPACING_MILES = 12.0
-OFFSETS_MILES = (0.0, 15.0, -15.0, 30.0, -30.0)
-MAX_POINTS = 400
+DEFAULT_CELL_MILES = 12.0
+BAND_MILES = 30.0  # heatmap covers everything within ±30 mi of any route
+MAX_POINTS = 500
 FRAME_HOURS = 49  # hour offsets 0..48 inclusive
 MISSING = -1
+_MILES_PER_DEG_LAT = 69.05
 
 
 def snap(p: LatLon, grid: float = GRID_DEG) -> LatLon:
     return LatLon(round(round(p.lat / grid) * grid, 4), round(round(p.lon / grid) * grid, 4))
 
 
-def _local_bearing(line: RouteLine, mile: float) -> float:
-    a = point_at_mile(line.points, line.cum, max(0.0, mile - 1.0))
-    b = point_at_mile(line.points, line.cum, min(line.total_miles, mile + 1.0))
-    return bearing_deg(a, b) if haversine_miles(a, b) > 0 else 0.0
+@dataclass(frozen=True, slots=True)
+class CorridorGrid:
+    """A UNIFORM lattice (equal spacing in miles) clipped to the corridor band.
+
+    Uniform spacing matters: MapLibre's heatmap sums overlapping kernels, so an
+    uneven point density would read as higher risk. With a lattice, a field of
+    equal weights renders as equal density (see frontend heatmap calibration).
+    """
+
+    points: list[LatLon]
+    cell_miles: float
+    mid_lat: float
 
 
-def _grid_once(lines: Sequence[RouteLine], spacing: float) -> list[LatLon]:
-    seen: dict[LatLon, None] = {}
+def _route_hash(
+    lines: Sequence[RouteLine], step: float, cell_lat: float, cell_lon: float
+) -> dict[tuple[int, int], list[LatLon]]:
+    grid: dict[tuple[int, int], list[LatLon]] = {}
     for line in lines:
-        total = line.total_miles
-        miles = [k * spacing for k in range(int(total // spacing) + 1)]
-        if total - miles[-1] > spacing / 3:
-            miles.append(total)
-        for mile in miles:
-            center = point_at_mile(line.points, line.cum, mile)
-            heading = _local_bearing(line, mile)
-            for off in OFFSETS_MILES:
-                p = (
-                    center
-                    if off == 0
-                    else destination(center, heading + (90 if off > 0 else -90), abs(off))
-                )
-                seen.setdefault(snap(p), None)
-    return list(seen)
+        for p in resample(line.points, line.cum, step):
+            grid.setdefault((int(p.lat // cell_lat), int(p.lon // cell_lon)), []).append(p)
+    return grid
+
+
+def _lattice(lines: Sequence[RouteLine], cell: float, band: float, mid_lat: float) -> list[LatLon]:
+    lon_mi = _MILES_PER_DEG_LAT * max(math.cos(math.radians(mid_lat)), 0.2)
+    dlat, dlon = cell / _MILES_PER_DEG_LAT, cell / lon_mi
+    hlat, hlon = band / _MILES_PER_DEG_LAT, band / lon_mi
+    near = _route_hash(lines, cell / 2, hlat, hlon)
+    lats = [p.lat for ln in lines for p in ln.points]
+    lons = [p.lon for ln in lines for p in ln.points]
+    lat0 = math.floor((min(lats) - hlat) / dlat) * dlat
+    lon0 = math.floor((min(lons) - hlon) / dlon) * dlon
+    rows = math.ceil((max(lats) + hlat - lat0) / dlat) + 1
+    cols = math.ceil((max(lons) + hlon - lon0) / dlon) + 1
+    out: list[LatLon] = []
+    for i in range(rows):
+        for j in range(cols):
+            p = LatLon(round(lat0 + i * dlat, 4), round(lon0 + j * dlon, 4))
+            ci, cj = int(p.lat // hlat), int(p.lon // hlon)
+            if any(
+                haversine_miles(p, q) <= band
+                for di in (-1, 0, 1)
+                for dj in (-1, 0, 1)
+                for q in near.get((ci + di, cj + dj), ())
+            ):
+                out.append(p)
+    return out
 
 
 def corridor_grid(
     lines: Sequence[RouteLine],
-    spacing_miles: float = DEFAULT_SPACING_MILES,
+    cell_miles: float = DEFAULT_CELL_MILES,
+    band_miles: float = BAND_MILES,
     max_points: int = MAX_POINTS,
-) -> list[LatLon]:
-    """Deduplicated points along and beside every route, at most `max_points`.
+) -> CorridorGrid:
+    """Lattice points within `band_miles` of any route, at most `max_points`.
 
-    Widens the along-route spacing until the cap is met, so long trips stay cheap.
+    Widens the cell size until the cap is met, so long trips stay cheap.
     """
-    spacing = spacing_miles
-    pts = _grid_once(lines, spacing)
+    lats = [p.lat for ln in lines for p in ln.points]
+    mid_lat = (min(lats) + max(lats)) / 2
+    cell = cell_miles
+    pts = _lattice(lines, cell, band_miles, mid_lat)
     while len(pts) > max_points:
-        spacing *= 1.25
-        pts = _grid_once(lines, spacing)
-    return pts
+        cell *= 1.15
+        pts = _lattice(lines, cell, band_miles, mid_lat)
+    return CorridorGrid(pts, round(cell, 3), round(mid_lat, 4))
 
 
 @dataclass(frozen=True, slots=True)

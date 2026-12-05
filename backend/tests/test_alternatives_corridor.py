@@ -1,8 +1,9 @@
+import itertools
 from datetime import UTC, datetime, timedelta
 
 from routing_core.alternatives import add_distinct, is_duplicate, shared_fraction, via_points
 from routing_core.corridor import FRAME_HOURS, MISSING, build_frames, corridor_grid, snap
-from routing_core.geometry import METERS_PER_MILE, cumulative_miles
+from routing_core.geometry import METERS_PER_MILE, cumulative_miles, haversine_miles
 from routing_core.models import LatLon, Route, WeatherSample
 from routing_core.sampling import RouteLine
 
@@ -46,19 +47,28 @@ class TestCorridor:
         assert snap(LatLon(40.024, -99.976)) == LatLon(40.0, -100.0)
         assert snap(LatLon(40.026, -99.974)) == LatLon(40.05, -99.95)
 
-    def test_grid_covers_band_and_dedupes(self):
+    def test_grid_is_uniform_band_around_routes(self):
         lines = [RouteLine.from_route(STRAIGHT), RouteLine.from_route(NEAR_COPY)]
-        pts = corridor_grid(lines)
-        assert len(pts) == len(set(pts))
+        grid = corridor_grid(lines)
+        pts = grid.points
+        assert len(pts) == len(set(pts)) and grid.cell_miles == 12
+        # Every point is within the 30-mile band of the route...
+        assert all(min(haversine_miles(p, q) for q in STRAIGHT.geometry) <= 31 for p in pts)
+        # ...and rows reach at least ~20 mi either side (12-mi rows inside a 30-mi band).
         lats = [p.lat for p in pts]
-        assert min(lats) < 39.6 and max(lats) > 40.4  # ±30 mi ≈ ±0.43°
-        # The near-copy route adds nothing new after snapping.
-        assert len(pts) == len(corridor_grid([lines[0]]))
+        assert min(lats) < 39.7 and max(lats) > 40.3
+        # Uniform lattice: distinct latitude rows are evenly spaced (12 mi ≈ 0.174°).
+        rows = sorted(set(lats))
+        gaps = {round(b - a, 3) for a, b in itertools.pairwise(rows)}
+        assert max(gaps) - min(gaps) < 0.002
+        # A near-identical second route adds (almost) no extra points.
+        assert abs(len(pts) - len(corridor_grid([lines[0]]).points)) <= 2
 
     def test_grid_respects_cap(self):
         long = route([LatLon(40, -120 + i * 0.1) for i in range(301)])  # ~1500 mi
-        pts = corridor_grid([RouteLine.from_route(long)], max_points=150)
-        assert 0 < len(pts) <= 150
+        grid = corridor_grid([RouteLine.from_route(long)], max_points=150)
+        assert 0 < len(grid.points) <= 150
+        assert grid.cell_miles > 12
 
     def test_frames_layout_and_missing(self):
         pts = [LatLon(40, -100), LatLon(41, -100)]
