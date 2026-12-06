@@ -10,5 +10,5 @@
 | 3 | Frontend form, map, routes, cards | 3.0 h | 02:11 | | |
 | 4 | Heatmap + slider + play | 2.5 h | 02:11 | | Rebuilt the corridor sampler as a calibrated lattice after the first version showed density, not risk. 59 fps measured. |
 | 5 | Polish, errors, mobile, examples, perf | 1.5 h | 02:18 | | Lighthouse 60 → 100 (basemap switch), contrast fixes. |
-| 6 | CI, Docker, Render, README, Loom script | 1.5 h | — | | Deploy and live smoke test pending (needs Amar's GitHub/Render accounts). |
+| 6 | CI, Docker, Render, README, Loom script | 1.5 h | Dec 6 | | Deployed on Render (Docker, free plan); live smoke test passed with TomTom routing. |
 | **Total** | | **15 h** | | | |
