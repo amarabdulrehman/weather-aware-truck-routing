@@ -6,7 +6,7 @@ Plan a truck trip, get **3 routes**, and see which one is safest given the **for
 - **Loom walkthrough:** _link added after recording_ (script: [`docs/LOOM_SCRIPT.md`](docs/LOOM_SCRIPT.md))
 - Docs: [`docs/DECISIONS.md`](docs/DECISIONS.md) (API verification log and design decisions), [`docs/TIMELOG.md`](docs/TIMELOG.md)
 
-![Buffalo → Cleveland at 42,000 lb: the recommended route stays Low because the truck passes before the lake-effect snow band (shown on the heatmap at +20 h) builds over Lake Erie](docs/screenshot.jpg)
+![Buffalo → Cleveland at 42,000 lb, slider at +2 h: the lettered dots are each route's truck at that hour, coloured by the risk where it is; the trip recap and recommended route sit above the three route cards](docs/screenshot.jpg)
 
 **What it does**
 
@@ -17,6 +17,7 @@ Plan a truck trip, get **3 routes**, and see which one is safest given the **for
 5. The routes are ranked and one is recommended, with a sentence explaining why.
 6. The map shows the 3 routes coloured by risk, checkpoint tooltips (ETA, wind, gusts, rain, snow, level, reasons), and a corridor heatmap you can play or scrub hour by hour (Overall / Wind / Rain / Snow).
 7. **Truck position on the slider** (an addition beyond the brief, approved by me): as you scrub or play the 0–48 h slider, a lettered dot shows where each route's truck is at that hour, coloured by the route risk there. You can watch the truck pass a spot before or after the storm the heatmap shows.
+8. Once results are up, the form folds into a one-line trip recap with **Edit trip** (Cancel keeps the current results). The recommended route gets its own card with the reason and a **Show on map** button, every route card shows its worst risk level at a glance, and origin and destination can be swapped in one click.
 
 Three one-click examples are built in. Each was picked by scanning the live forecast for a corridor that had interesting weather at the time of writing (Buffalo → Cleveland lake-effect snow, Denver → Salt Lake City mountain wind, Chicago → Minneapolis).
 
@@ -34,7 +35,7 @@ flowchart LR
   C --> K[Score routes<br/>risk miles, average risk]
   K --> REC[Rank + explain]
   REC -->|routes, checkpoints, recommendation, plan_id| U
-  U -->|GET /api/corridor-forecast?plan_id| G[Uniform lattice around routes<br/>≤500 points]
+  U -->|POST /api/corridor-forecast plan_id| G[Uniform lattice around routes<br/>≤500 points]
   G --> W2[Open-Meteo 49 hours]
   W2 -->|column-oriented frames| U
   U --> H[Heatmap: 49 frames in memory<br/>slider swaps data, no network]
