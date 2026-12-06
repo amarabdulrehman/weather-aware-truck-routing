@@ -3,7 +3,7 @@
 Plan a truck trip, get **3 routes**, and see which one is safest given the **forecast weather at the time the truck will actually be there** and the **load weight**. A corridor heatmap with a 0–48 h slider shows how the weather moves across the whole region.
 
 - **Live app:** https://weather-aware-truck-routing-utri.onrender.com (Render free tier sleeps when idle: the first request can take ~30 s, and the app tells you so)
-- **Loom walkthrough:** _link added after recording_ (script: [`docs/LOOM_SCRIPT.md`](docs/LOOM_SCRIPT.md))
+- **Loom walkthrough (8:44):** https://www.loom.com/share/d5bcd33aaeb740d588c439042aa6021e (script: [`docs/LOOM_SCRIPT.md`](docs/LOOM_SCRIPT.md))
 - Docs: [`docs/DECISIONS.md`](docs/DECISIONS.md) (API verification log and design decisions), [`docs/TIMELOG.md`](docs/TIMELOG.md)
 
 ![Buffalo → Cleveland at 42,000 lb, slider at +2 h: the lettered dots are each route's truck at that hour, coloured by the risk where it is; the trip recap and recommended route sit above the three route cards](docs/screenshot.jpg)
