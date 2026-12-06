@@ -71,7 +71,8 @@ STATIC_URL = "/static/"
 STATIC_ROOT = None  # no Django static assets; the SPA build is served via WHITENOISE_ROOT
 WHITENOISE_ROOT = FRONTEND_DIST if FRONTEND_DIST.exists() else None
 WHITENOISE_INDEX_FILE = True
-WHITENOISE_MAX_AGE = 60  # index.html must pick up new hashed bundles quickly after a deploy
+# index.html revalidates on every load: a deploy never serves an old index with missing bundles.
+WHITENOISE_MAX_AGE = 0
 WHITENOISE_IMMUTABLE_FILE_TEST = r"^.+[.-][0-9a-zA-Z_-]{8,12}\..+$"  # Vite hashed assets
 
 # Same-origin in production; CORS only for the Vite dev server.
