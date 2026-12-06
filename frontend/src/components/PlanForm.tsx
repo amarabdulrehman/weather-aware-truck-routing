@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { EXAMPLES, type ExampleTrip } from "../lib/examples";
-import { defaultDepartureLocal, kgToLb, lbToKg, localInputToIso } from "../lib/format";
+import { convertWeightField, defaultDepartureLocal, kgToLb, localInputToIso } from "../lib/format";
 import type { Place, PlanInput } from "../types/api";
 import { PlaceAutocomplete } from "./PlaceAutocomplete";
 
@@ -20,6 +20,7 @@ export function PlanForm({ pending, onSubmit }: Props) {
   const [depart, setDepart] = useState(defaultDepartureLocal);
   const [unit, setUnit] = useState<Unit>("lb");
   const [weight, setWeight] = useState("36000");
+  const lastConversion = useRef<{ shown: string; value: number } | null>(null);
   const [interval, setInterval] = useState<(typeof INTERVALS)[number]>(25);
   const [error, setError] = useState<string | null>(null);
 
@@ -75,10 +76,9 @@ export function PlanForm({ pending, onSubmit }: Props) {
 
   const switchUnit = (next: Unit) => {
     if (next === unit) return;
-    const n = Number(weight);
-    if (weight.trim() && Number.isFinite(n)) {
-      setWeight(String(Math.round(next === "kg" ? lbToKg(n) : kgToLb(n))));
-    }
+    const converted = convertWeightField(weight, next, lastConversion.current);
+    if (converted) setWeight(converted.shown);
+    lastConversion.current = converted;
     setUnit(next);
   };
 

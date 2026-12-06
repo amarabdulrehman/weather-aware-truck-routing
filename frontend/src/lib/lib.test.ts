@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { CorridorResponse } from "../types/api";
 import {
+  convertWeightField,
   defaultDepartureLocal,
   formatDuration,
   formatLocalTime,
@@ -37,6 +38,15 @@ describe("format", () => {
   it("converts weight both ways", () => {
     expect(kgToLb(1000)).toBeCloseTo(2204.62, 2);
     expect(lbToKg(kgToLb(18000))).toBeCloseTo(18000, 6);
+  });
+
+  it("round-trips the weight field lb → kg → lb without drift", () => {
+    const kg = convertWeightField("36000", "kg", null)!;
+    expect(kg.shown).toBe("16329");
+    expect(convertWeightField(kg.shown, "lb", kg)!.shown).toBe("36000");
+    // If the user edited the kg value, convert what they typed.
+    expect(convertWeightField("16000", "lb", kg)!.shown).toBe("35274");
+    expect(convertWeightField("", "kg", null)).toBeNull();
   });
 
   it("formats local time in a given zone", () => {

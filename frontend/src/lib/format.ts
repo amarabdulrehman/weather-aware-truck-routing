@@ -8,6 +8,22 @@ export function lbToKg(lb: number): number {
   return lb / LB_PER_KG;
 }
 
+/**
+ * Convert the weight field to the other unit. `exact` is the unrounded result of the last
+ * conversion; if the field still shows it, convert from that, so lb → kg → lb returns the
+ * original value (36,000 → 16,329 → 36,000, not 35,999).
+ */
+export function convertWeightField(
+  shown: string,
+  to: "lb" | "kg",
+  exact: { shown: string; value: number } | null,
+): { shown: string; value: number } | null {
+  const n = exact && exact.shown === shown ? exact.value : Number(shown);
+  if (!shown.trim() || !Number.isFinite(n)) return null;
+  const value = to === "kg" ? lbToKg(n) : kgToLb(n);
+  return { shown: String(Math.round(value)), value };
+}
+
 export function formatDuration(seconds: number): string {
   const minutes = Math.round(seconds / 60);
   if (minutes < 60) return `${minutes} min`;
