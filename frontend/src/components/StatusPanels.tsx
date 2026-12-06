@@ -66,12 +66,35 @@ export function ErrorPanel({ message, onRetry }: { message: string; onRetry: () 
   );
 }
 
+const STEPS = [
+  ["Pick a trip and load", "Origin, destination, departure time and the truck's weight."],
+  [
+    "We check the weather on the way",
+    "3 truck routes, a checkpoint every 10–50 mi, each at the hour the truck gets there.",
+  ],
+  [
+    "Get the safest route",
+    "Ranked by No-Travel, Severe and High miles, then drive time, with the reason why.",
+  ],
+] as const;
+
 export function EmptyState() {
   return (
-    <div className="rounded-xl border border-dashed border-slate-300 p-4 text-sm leading-relaxed text-slate-600">
-      Enter a trip or try an example. You&apos;ll get three truck routes, weather checkpoints at
-      each one&apos;s ETA, a risk breakdown, and a recommendation that balances weather risk with
-      drive time.
-    </div>
+    <section aria-label="How it works" className="rounded-xl border border-slate-200 bg-white p-4">
+      <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500">How it works</h2>
+      <ol className="mt-3 space-y-3">
+        {STEPS.map(([title, text], i) => (
+          <li key={title} className="flex gap-3">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white">
+              {i + 1}
+            </span>
+            <span>
+              <span className="block text-sm font-semibold text-slate-900">{title}</span>
+              <span className="block text-xs leading-relaxed text-slate-600">{text}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

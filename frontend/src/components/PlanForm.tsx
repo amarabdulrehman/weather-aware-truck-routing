@@ -97,12 +97,40 @@ export function PlanForm({ pending, onSubmit }: Props) {
         value={origin}
         onChange={setOrigin}
       />
-      <PlaceAutocomplete
-        label="Destination"
-        placeholder="City or address, e.g. Salt Lake City"
-        value={destination}
-        onChange={setDestination}
-      />
+      <div className="relative">
+        <PlaceAutocomplete
+          label="Destination"
+          placeholder="City or address, e.g. Salt Lake City"
+          value={destination}
+          onChange={setDestination}
+        />
+        <button
+          type="button"
+          onClick={() => {
+            setOrigin(destination);
+            setDestination(origin);
+          }}
+          disabled={!origin && !destination}
+          aria-label="Swap origin and destination"
+          className="absolute right-0 top-0 inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:text-sky-900 disabled:text-slate-400"
+        >
+          <svg
+            viewBox="0 0 16 16"
+            className="h-3.5 w-3.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            aria-hidden
+          >
+            <path
+              d="M5 2v12M5 2 2.5 4.5M5 2l2.5 2.5M11 14V2m0 12-2.5-2.5M11 14l2.5-2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          Swap
+        </button>
+      </div>
 
       <div className="grid grid-cols-2 gap-3">
         <div>
@@ -189,18 +217,30 @@ export function PlanForm({ pending, onSubmit }: Props) {
       </button>
 
       <div>
-        <p className="mb-1.5 text-xs font-semibold tracking-wide text-slate-600">Try an example</p>
-        <div className="flex flex-wrap gap-1.5">
+        <p className="mb-1.5 text-xs font-semibold tracking-wide text-slate-600">
+          Or try a real trip with live weather
+        </p>
+        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3 md:grid-cols-1">
           {EXAMPLES.map((ex) => (
             <button
               key={ex.name}
               type="button"
               disabled={pending}
               onClick={() => runExample(ex)}
-              title={ex.hint}
-              className="rounded-full border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition-colors hover:border-slate-900 hover:text-slate-900 disabled:opacity-50"
+              className="group flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-left transition-colors hover:border-slate-900 disabled:opacity-50"
             >
-              {ex.name}
+              <span>
+                <span className="block text-xs font-semibold text-slate-900">{ex.name}</span>
+                <span className="block text-[11px] text-slate-600">
+                  {ex.hint} · {ex.loadLb.toLocaleString()} lb
+                </span>
+              </span>
+              <span
+                aria-hidden
+                className="text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-900"
+              >
+                →
+              </span>
             </button>
           ))}
         </div>
