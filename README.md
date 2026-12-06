@@ -185,6 +185,7 @@ The Worker only forwards `GET /v1/forecast` with the secret header, so it isn't 
 - **Forecast resolution:** hourly, ~1–11 km model grid. Mountain passes and lake-effect bands can be narrower than that.
 - **Nearest-hour lookup** rather than interpolating between hours.
 - **Truck restrictions** (bridge heights, hazmat, length) aren't modelled; only weight is sent.
+- **Open-Meteo free quota** is about 600 location-calls a minute, and one corridor heatmap uses about 400. Planning several trips within the same minute can briefly return "rate limit reached"; waiting a minute fixes it. A paid key (`OPEN_METEO_API_KEY`) removes the limit.
 - **Plan cache is in-process** (LocMem), hence one worker. Point `CACHE_BACKEND` at Redis to scale out.
 - **Free tiers:** TomTom search (2.5k/month) and Open-Meteo (non-commercial) are fine for a demo, not for production traffic.
 - Next steps: departure-time sweep ("leave 3 h later and avoid the storm"), road-surface/ice risk from temperature, live traffic incidents, and email/SMS alerts when a planned route's risk changes.
