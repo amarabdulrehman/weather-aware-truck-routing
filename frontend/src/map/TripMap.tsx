@@ -22,6 +22,7 @@ import {
   levelColorExpression,
   riskKeyFromScore,
 } from "../lib/risk";
+import { buildTrack, truckAt, trucksGeoJSON, type TruckStatus } from "../lib/truck";
 import type { Checkpoint, CorridorResponse, PlanResponse, RiskKey } from "../types/api";
 
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
@@ -52,6 +53,16 @@ interface Props {
 
 type HoverInfo =
   | { kind: "checkpoint"; lng: number; lat: number; routeLabel: string; cp: Checkpoint }
+  | {
+      kind: "truck";
+      lng: number;
+      lat: number;
+      routeLabel: string;
+      mile: number;
+      level: RiskKey;
+      status: TruckStatus;
+      at: Date;
+    }
   | {
       kind: "grid";
       lng: number;
@@ -119,6 +130,15 @@ export default function TripMap({
     };
   }, [plan]);
 
+  // One track per route: lets the slider place each truck where it would be at that hour.
+  const tracks = useMemo(() => (plan?.routes ?? []).map(buildTrack), [plan]);
+  // The slider's clock: corridor start, i.e. departure rounded to the nearest hour.
+  const clockStartMs = useMemo(() => {
+    if (corridor) return Date.parse(corridor.start_utc);
+    const dep = plan?.routes[0]?.depart_utc;
+    return dep ? Math.round(Date.parse(dep) / 3_600_000) * 3_600_000 : 0;
+  }, [corridor, plan]);
+
   const routeById = useMemo(
     () => Object.fromEntries((plan?.routes ?? []).map((r) => [r.id, r])),
     [plan],
@@ -174,6 +194,34 @@ export default function TripMap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [emph],
   );
+  const truckPaint = useMemo(
+    () => ({
+      "circle-color": levelColorExpression(),
+      "circle-radius": ["case", isSel, 11, 8.5],
+      "circle-stroke-color": "#0f172a",
+      "circle-stroke-width": ["case", isSel, 3, 2],
+      "circle-opacity": ["case", ["==", ["get", "status"], "arrived"], 0.55, 1],
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [emph],
+  );
+  const truckSortLayout = useMemo(
+    () => ({ "circle-sort-key": ["case", isSel, 2, 1] }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [emph],
+  );
+  const truckLabelLayout = useMemo(
+    () => ({
+      "text-field": ["get", "label"],
+      "text-font": ["Noto Sans Bold"],
+      "text-size": ["case", isSel, 12, 10],
+      "text-allow-overlap": true,
+      "text-ignore-placement": true,
+      "symbol-sort-key": ["case", isSel, 2, 1],
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [emph],
+  );
 
   // ---------------------------------------------------------------- fit bounds
   useEffect(() => {
@@ -207,10 +255,13 @@ export default function TripMap({
     let raf = 0;
     const apply = () => {
       raf = 0;
-      const src = map.getSource("corridor") as GeoJSONSource | undefined;
-      if (!src) return;
       const s = store.get();
-      src.setData(frames && s.visible ? frames.frame(s.hour, s.mode) : EMPTY);
+      const heat = map.getSource("corridor") as GeoJSONSource | undefined;
+      heat?.setData(frames && s.visible ? frames.frame(s.hour, s.mode) : EMPTY);
+      const trucks = map.getSource("trucks") as GeoJSONSource | undefined;
+      trucks?.setData(
+        tracks.length ? trucksGeoJSON(tracks, clockStartMs + s.hour * 3_600_000) : EMPTY,
+      );
     };
     apply();
     // Slider drags fire many events per frame: coalesce into one setData per animation frame.
@@ -221,7 +272,7 @@ export default function TripMap({
       unsub();
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [frames, loaded, store]);
+  }, [frames, loaded, store, tracks, clockStartMs]);
 
   // ---------------------------------------------------------------- interaction
   const describe = useCallback(
@@ -234,6 +285,22 @@ export default function TripMap({
         const cp = r?.checkpoints[Number(p.idx)];
         if (!r || !cp) return null;
         return { kind: "checkpoint", lng: cp.lon, lat: cp.lat, routeLabel: r.label, cp };
+      }
+      if (f.layer.id === "trucks") {
+        const tr = tracks.find((t) => t.routeId === String(p.route_id));
+        if (!tr) return null;
+        const at = new Date(clockStartMs + store.get().hour * 3_600_000);
+        const s = truckAt(tr, at.getTime());
+        return {
+          kind: "truck",
+          lng: s.coord[0],
+          lat: s.coord[1],
+          routeLabel: tr.label,
+          mile: s.mile,
+          level: s.level,
+          status: s.status,
+          at,
+        };
       }
       if (f.layer.id === "corridor-points" && f.geometry.type === "Point") {
         const [lng, lat] = f.geometry.coordinates as [number, number];
@@ -250,7 +317,7 @@ export default function TripMap({
       }
       return null;
     },
-    [routeById],
+    [routeById, tracks, clockStartMs, store],
   );
 
   const onMouseMove = useCallback(
@@ -292,7 +359,7 @@ export default function TripMap({
       initialViewState={INITIAL_VIEW}
       mapStyle={MAP_STYLE}
       style={{ width: "100%", height: "100%" }}
-      interactiveLayerIds={["checkpoints", "route-hit", "corridor-points"]}
+      interactiveLayerIds={["trucks", "checkpoints", "route-hit", "corridor-points"]}
       onMouseMove={onMouseMove}
       onMouseLeave={() => {
         setHover(null);
@@ -384,15 +451,29 @@ export default function TripMap({
           paint={checkpointPaint as never}
         />
       </Source>
+      <Source id="trucks" type="geojson" data={EMPTY}>
+        <Layer
+          id="trucks"
+          type="circle"
+          layout={truckSortLayout as never}
+          paint={truckPaint as never}
+        />
+        <Layer
+          id="truck-labels"
+          type="symbol"
+          layout={truckLabelLayout as never}
+          paint={{ "text-color": "#ffffff", "text-halo-color": "#0f172a", "text-halo-width": 1.2 }}
+        />
+      </Source>
 
       {origin && (
         <Marker longitude={origin[0]} latitude={origin[1]} anchor="bottom">
-          <Pin label="A" title="Origin" color="#0f172a" />
+          <Pin label="Start" title="Origin" color="#0f172a" />
         </Marker>
       )}
       {dest && (
         <Marker longitude={dest[0]} latitude={dest[1]} anchor="bottom">
-          <Pin label="B" title="Destination" color="#0f172a" />
+          <Pin label="End" title="Destination" color="#0f172a" />
         </Marker>
       )}
 
@@ -408,6 +489,8 @@ export default function TripMap({
         >
           {popup.kind === "checkpoint" ? (
             <CheckpointTip routeLabel={popup.routeLabel} cp={popup.cp} />
+          ) : popup.kind === "truck" ? (
+            <TruckTip info={popup} />
           ) : (
             <GridTip info={popup} at={startUtc ? hourTime(startUtc, store.get().hour) : null} />
           )}
@@ -421,7 +504,7 @@ function Pin({ label, title, color }: { label: string; title: string; color: str
   return (
     <div title={title} className="flex flex-col items-center">
       <div
-        className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-white text-xs font-bold text-white shadow-md"
+        className="flex h-6 items-center justify-center rounded-full border-2 border-white px-2 text-[11px] font-bold text-white shadow-md"
         style={{ background: color }}
       >
         {label}
@@ -493,6 +576,29 @@ function GridTip({ info, at }: { info: Extract<HoverInfo, { kind: "grid" }>; at:
       <div>
         Wind {info.wind.toFixed(0)} mph (gust {info.gust.toFixed(0)}) · Rain {info.rain.toFixed(2)}{" "}
         in/hr · Snow {info.snow.toFixed(2)} in/hr
+      </div>
+    </div>
+  );
+}
+
+const STATUS_TEXT: Record<TruckStatus, string> = {
+  waiting: "not departed yet",
+  driving: "on the road",
+  arrived: "arrived",
+};
+
+function TruckTip({ info }: { info: Extract<HoverInfo, { kind: "truck" }> }) {
+  return (
+    <div className="space-y-1 text-xs text-slate-800">
+      <div className="flex items-center justify-between gap-3">
+        <span className="font-semibold">
+          Route {info.routeLabel} truck · {formatLocalTime(info.at)}
+        </span>
+        <LevelChip level={info.level} />
+      </div>
+      <div className="text-slate-500">
+        Mile {Math.round(info.mile)}, {STATUS_TEXT[info.status]}. Colour = route risk here, from the
+        forecast at the truck&apos;s ETA.
       </div>
     </div>
   );

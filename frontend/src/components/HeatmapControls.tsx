@@ -140,8 +140,9 @@ export function HeatmapControls({
         />
       )}
       <p className="mt-1 text-[10px] leading-snug text-slate-500">
-        The heatmap shows forecast conditions across the corridor at the selected clock time. Route
-        checkpoints use each checkpoint&apos;s own ETA.
+        The heatmap shows forecast conditions across the corridor at the selected clock time. The
+        lettered dots show where each route&apos;s truck is at that time, coloured by the route risk
+        there. Route checkpoints use each checkpoint&apos;s own ETA.
       </p>
     </div>
   );

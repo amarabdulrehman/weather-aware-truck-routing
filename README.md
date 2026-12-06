@@ -16,6 +16,7 @@ Plan a truck trip, get **3 routes**, and see which one is safest given the **for
 4. Each checkpoint is classified Low → No Travel from wind, rain, snow and load. The route gets risk miles per level and an average risk.
 5. The routes are ranked and one is recommended, with a sentence explaining why.
 6. The map shows the 3 routes coloured by risk, checkpoint tooltips (ETA, wind, gusts, rain, snow, level, reasons), and a corridor heatmap you can play or scrub hour by hour (Overall / Wind / Rain / Snow).
+7. **Truck position on the slider** (an addition beyond the brief, approved by me): as you scrub or play the 0–48 h slider, a lettered dot shows where each route's truck is at that hour, coloured by the route risk there. You can watch the truck pass a spot before or after the storm the heatmap shows.
 
 Three one-click examples are built in. Each was picked by scanning the live forecast for a corridor that had interesting weather at the time of writing (Buffalo → Cleveland lake-effect snow, Denver → Salt Lake City mountain wind, Chicago → Minneapolis).
 
@@ -121,7 +122,7 @@ Rejected: the public OpenRouteService API caps alternative routes at 100 km. Det
 
 Measured locally on an Apple-silicon Mac, Chrome, production build served by Django/WhiteNoise.
 
-- **Heatmap slider:** advancing **one hour every frame** (a stress test well beyond the 4 fps playback) measured **59.3 fps** warm (p50 16.7 ms, p95 17.3 ms, p99 17.6 ms) and **56 fps** on the very first pass. Scrubbing makes **zero** network requests. How:
+- **Heatmap slider:** with the heatmap **and** the 3 moving trucks updating, advancing one hour every frame measured **60 fps** (p95 17.6 ms, worst frame 17.8 ms). Truck positions are computed from precomputed tracks (binary search, no allocation-heavy work) inside the same rAF callback as the heatmap. Before the trucks were added: advancing **one hour every frame** (a stress test well beyond the 4 fps playback) measured **59.3 fps** warm (p50 16.7 ms, p95 17.3 ms, p99 17.6 ms) and **56 fps** on the very first pass. Scrubbing makes **zero** network requests. How:
   - all 49 hours arrive in **one** request as column-oriented arrays;
   - per-hour GeoJSON is built once and memoised, and every frame is pre-built in `requestIdleCallback` right after the data arrives;
   - the slider writes to a tiny external store; the map subscribes **outside React** and calls `source.setData()` at most once per animation frame, so React re-renders only the hour label.
