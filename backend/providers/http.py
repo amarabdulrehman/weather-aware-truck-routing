@@ -56,7 +56,9 @@ async def get_json(
             last = UpstreamClientError(service, resp)
         if attempt < retries:
             await asyncio.sleep(BACKOFF_S * (2**attempt))
-    log.warning("%s failed after %d attempts: %r", service, retries + 1, last)
+    # Include the upstream body: e.g. Open-Meteo's 429 says which limit (minute/hour/day) was hit.
+    detail = last.body if isinstance(last, UpstreamClientError) else ""
+    log.warning("%s failed after %d attempts: %r %s", service, retries + 1, last, detail)
     if isinstance(last, httpx.TimeoutException):
         raise ProviderTimeout(service)
     if isinstance(last, UpstreamClientError) and last.status_code == 429:
