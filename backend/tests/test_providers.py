@@ -168,6 +168,29 @@ class TestOpenMeteoClient:
             assert len(calls) == 2  # all cached
 
     @respx.mock
+    async def test_public_api_sends_no_token_or_key(self):
+        route = respx.get(weather_openmeteo.BASE_URL).mock(
+            return_value=httpx.Response(200, json=_om_payload(1)[0])
+        )
+        now = datetime(2026, 12, 6, tzinfo=UTC)
+        async with httpx.AsyncClient() as c:
+            await OpenMeteoClient(c).series_for([LatLon(5, 5)], now + timedelta(hours=2), now=now)
+        req = route.calls.last.request
+        assert "x-proxy-token" not in req.headers and "apikey" not in str(req.url)
+
+    @respx.mock
+    async def test_proxy_url_token_and_api_key(self):
+        proxy = "https://wx-proxy.example.workers.dev/v1/forecast"
+        route = respx.get(proxy).mock(return_value=httpx.Response(200, json=_om_payload(1)[0]))
+        now = datetime(2026, 12, 6, tzinfo=UTC)
+        async with httpx.AsyncClient() as c:
+            client = OpenMeteoClient(c, base_url=proxy, proxy_token="t0k", api_key="k3y")
+            await client.series_for([LatLon(6, 6)], now + timedelta(hours=2), now=now)
+        req = route.calls.last.request
+        assert req.headers["x-proxy-token"] == "t0k"
+        assert parse_qs(urlparse(str(req.url)).query)["apikey"] == ["k3y"]
+
+    @respx.mock
     async def test_location_count_mismatch_raises(self):
         respx.get(weather_openmeteo.BASE_URL).mock(
             return_value=httpx.Response(200, json=_om_payload(1))

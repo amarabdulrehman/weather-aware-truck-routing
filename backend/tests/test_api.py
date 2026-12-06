@@ -3,6 +3,7 @@
 import json
 from datetime import UTC, datetime, timedelta
 
+import httpx
 import pytest
 from django.test import AsyncClient
 
@@ -235,7 +236,7 @@ def body(**overrides):
 def fakes(monkeypatch):
     provider = FakeProvider([line_route(0.0, 2), line_route(0.8, 2.2), line_route(-0.6, 3)])
     monkeypatch.setattr(views, "build_routing_provider", lambda client: provider)
-    monkeypatch.setattr(views, "OpenMeteoClient", lambda client: FakeWeather())
+    monkeypatch.setattr(views, "weather_client", lambda client: FakeWeather())
     return provider
 
 
@@ -319,3 +320,13 @@ class TestEndpoints:
 
     async def test_methods(self):
         assert (await AsyncClient().get("/api/plan")).status_code == 405
+
+
+async def test_weather_client_reads_proxy_settings(settings):
+    settings.OPEN_METEO_URL = "https://wx.example.workers.dev/v1/forecast"
+    settings.OPEN_METEO_PROXY_TOKEN = "t"
+    settings.OPEN_METEO_API_KEY = ""
+    async with httpx.AsyncClient() as c:
+        wc = views.weather_client(c)
+    assert wc._url == settings.OPEN_METEO_URL
+    assert wc._headers == {"X-Proxy-Token": "t"} and wc._api_key == ""

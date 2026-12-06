@@ -118,9 +118,21 @@ def _cache_key(p: LatLon, now: datetime) -> str:
 
 
 class OpenMeteoClient:
-    def __init__(self, client: httpx.AsyncClient) -> None:
+    def __init__(
+        self,
+        client: httpx.AsyncClient,
+        *,
+        base_url: str = BASE_URL,
+        proxy_token: str = "",
+        api_key: str = "",
+    ) -> None:
+        """`base_url` may point at our Cloudflare Worker proxy (sent `proxy_token` as
+        X-Proxy-Token) or the paid customer API (`api_key` sent as `apikey`)."""
         self._client = client
         self._sem = asyncio.Semaphore(MAX_CONCURRENT)
+        self._url = base_url
+        self._headers = {"X-Proxy-Token": proxy_token} if proxy_token else None
+        self._api_key = api_key
 
     async def _fetch_chunk(self, points: Sequence[LatLon], days: int) -> list[HourlySeries]:
         params = {
@@ -132,8 +144,12 @@ class OpenMeteoClient:
             "timezone": "GMT",
             "forecast_days": str(days),
         }
+        if self._api_key:
+            params["apikey"] = self._api_key
         async with self._sem:
-            data = await get_json(self._client, BASE_URL, service=SERVICE, params=params)
+            data = await get_json(
+                self._client, self._url, service=SERVICE, params=params, headers=self._headers
+            )
         series = parse_response(data)
         if len(series) != len(points):
             raise ValueError(f"Open-Meteo returned {len(series)} locations for {len(points)}")

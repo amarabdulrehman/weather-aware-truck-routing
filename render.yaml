@@ -18,3 +18,7 @@ services:
         sync: false # set in the Render dashboard, never committed
       - key: HERE_API_KEY
         sync: false # optional fallback
+      - key: OPEN_METEO_URL
+        sync: false # optional: Cloudflare Worker proxy URL (deploy/openmeteo-proxy)
+      - key: OPEN_METEO_PROXY_TOKEN
+        sync: false # optional: shared secret for that proxy

@@ -32,6 +32,7 @@ async def get_json(
     *,
     service: str,
     params: Any = None,
+    headers: dict[str, str] | None = None,
     retries: int = RETRIES,
 ) -> Any:
     """GET and decode JSON. Retries timeouts, connection errors, 429 and 5xx with backoff.
@@ -43,7 +44,7 @@ async def get_json(
     last: Exception | None = None
     for attempt in range(retries + 1):
         try:
-            resp = await client.get(url, params=params)
+            resp = await client.get(url, params=params, headers=headers)
         except httpx.TimeoutException as exc:
             last = exc
         except httpx.TransportError as exc:

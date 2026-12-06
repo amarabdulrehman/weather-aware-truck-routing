@@ -99,6 +99,13 @@ TOMTOM_API_KEY = os.environ.get("TOMTOM_API_KEY", "")
 HERE_API_KEY = os.environ.get("HERE_API_KEY", "")
 ROUTING_PROVIDER = os.environ.get("ROUTING_PROVIDER", "tomtom" if TOMTOM_API_KEY else "osrm")
 
+# Open-Meteo rate-limits the free API per IP, and shared cloud IPs (Render) hit it early.
+# Optionally route weather through our own Cloudflare Worker (deploy/openmeteo-proxy) or the
+# paid customer API. Unset = the public API, unchanged.
+OPEN_METEO_URL = os.environ.get("OPEN_METEO_URL", "") or "https://api.open-meteo.com/v1/forecast"
+OPEN_METEO_PROXY_TOKEN = os.environ.get("OPEN_METEO_PROXY_TOKEN", "")
+OPEN_METEO_API_KEY = os.environ.get("OPEN_METEO_API_KEY", "")
+
 USE_TZ = True
 TIME_ZONE = "UTC"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

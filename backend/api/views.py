@@ -12,6 +12,7 @@ import logging
 from collections.abc import Awaitable, Callable
 from typing import Any
 
+import httpx
 from django.conf import settings
 from django.http import HttpRequest, JsonResponse
 from django.views.decorators.http import require_GET, require_POST
@@ -28,6 +29,15 @@ from .routing import build_routing_provider
 from .serializers import CorridorSerializer, GeocodeSerializer, PlanSerializer
 
 log = logging.getLogger("api.views")
+
+
+def weather_client(client: httpx.AsyncClient) -> OpenMeteoClient:
+    return OpenMeteoClient(
+        client,
+        base_url=settings.OPEN_METEO_URL,
+        proxy_token=settings.OPEN_METEO_PROXY_TOKEN,
+        api_key=settings.OPEN_METEO_API_KEY,
+    )
 
 
 def error(message: str, status: int, fields: Any = None) -> JsonResponse:
@@ -110,7 +120,7 @@ async def plan(request: HttpRequest) -> JsonResponse:
             interval_miles=v["interval_miles"],
         )
         async with make_client() as client:
-            result = await plan_trip(req, build_routing_provider(client), OpenMeteoClient(client))
+            result = await plan_trip(req, build_routing_provider(client), weather_client(client))
         return JsonResponse(result)
 
     return await guarded(run)
@@ -122,7 +132,7 @@ async def corridor(request: HttpRequest) -> JsonResponse:
         s = CorridorSerializer(data=parse_body(request))
         s.is_valid(raise_exception=True)
         async with make_client() as client:
-            result = await corridor_forecast(s.validated_data["plan_id"], OpenMeteoClient(client))
+            result = await corridor_forecast(s.validated_data["plan_id"], weather_client(client))
         return JsonResponse(result)
 
     return await guarded(run)
