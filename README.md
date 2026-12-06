@@ -6,6 +6,8 @@ Plan a truck trip, get **3 routes**, and see which one is safest given the **for
 - **Loom walkthrough:** _link added after recording_ (script: [`docs/LOOM_SCRIPT.md`](docs/LOOM_SCRIPT.md))
 - Docs: [`docs/DECISIONS.md`](docs/DECISIONS.md) (API verification log and design decisions), [`docs/TIMELOG.md`](docs/TIMELOG.md)
 
+![Buffalo → Cleveland at 42,000 lb: the recommended route stays Low because the truck passes before the lake-effect snow band (shown on the heatmap at +20 h) builds over Lake Erie](docs/screenshot.jpg)
+
 **What it does**
 
 1. You enter origin, destination (autocomplete), departure date/time and load (lb or kg), and pick a checkpoint interval of 10, 25 or 50 mi.
@@ -99,6 +101,7 @@ The spec left these open. Each choice is deliberate and covered by tests.
 - **Three routes.** If the provider returns fewer than 3 distinct routes, extra ones are requested through via-points offset 15% then 30% of the trip length to each side. A candidate that shares > 85% of its length with an existing route is a duplicate. If fewer than 3 distinct routes exist, the app says so rather than showing near-copies.
 - **Corridor heatmap** samples a uniform lattice (12 mi cells, ±30 mi around the routes, ≤ 500 points) rather than perpendicular offsets, and the kernel is calibrated so **colour = risk level, not point density**. Low gets a faint weight so calm areas read as "checked, calm" and not "no data". Hours beyond the forecast horizon are left blank and the slider label says so. Heatmap levels use the same rules and the same load.
 - **Weight** is entered in lb or kg and sent to the routing provider in kg. The maximum accepted is 120,000 lb.
+- **Server**: a single uvicorn process (ASGI) rather than gunicorn with uvicorn workers. The plan cache is in-process, so a second worker couldn't see plans made by the first. Async views keep one process busy with I/O instead of blocking.
 - **Mobile**: the map sits on top with the heatmap controls in a strip under it (so they never cover the route), and the form and results scroll below.
 - **Without a TomTom key** (local development only), the backend uses the public OSRM demo as a clearly labelled `osrm-dev` mock. It is a car profile with no weight support, so it is never used in production.
 
