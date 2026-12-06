@@ -174,8 +174,8 @@ Backend coverage is 99% (routing_core 99%). Production image: `docker build -t t
 
 **Weather proxy (recommended on Render).** Open-Meteo rate-limits its free API per IP, and its terms warn that hosts like Render "might be rate-limited earlier" because outbound IPs are shared. In the final check the live app got HTTP 429 from Open-Meteo while the same request worked from a home connection. Open-Meteo applies limits per Cloudflare account for requests from Workers, so weather can go through a tiny Worker instead:
 
-1. Cloudflare dashboard → Workers & Pages → Create → Worker. Paste `deploy/openmeteo-proxy/worker.js` and deploy.
-2. In the Worker's Settings → Variables and Secrets, add a secret `PROXY_TOKEN` (any long random string).
+1. `cd deploy/openmeteo-proxy && npx wrangler login && npx wrangler deploy` (or paste `worker.js` into a new Worker in the Cloudflare dashboard).
+2. `npx wrangler secret put PROXY_TOKEN` with any long random string (or the dashboard's Settings → Variables and Secrets).
 3. On Render, set `OPEN_METEO_URL=https://<your-worker>.workers.dev/v1/forecast` and `OPEN_METEO_PROXY_TOKEN` to the same string, then redeploy.
 
 The Worker only forwards `GET /v1/forecast` with the secret header, so it isn't an open proxy. With these unset, the backend calls Open-Meteo directly.

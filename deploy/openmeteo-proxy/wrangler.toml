@@ -1,0 +1,5 @@
+# Deploy: npx wrangler deploy  (then: npx wrangler secret put PROXY_TOKEN)
+name = "truck-weather-proxy"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
